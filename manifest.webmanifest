@@ -1,0 +1,16 @@
+{
+  "name": "FRED AI 28 \u2014 DERIV INTELLIGENCE",
+  "short_name": "FRED AI 28",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eaffdf",
+  "theme_color": "#8bdc83",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

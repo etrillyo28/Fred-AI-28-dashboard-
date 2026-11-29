@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8bdc83">
+  <title>FRED AI 28 — DERIV INTELLIGENCE</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root{--green:#8bdc83;--green2:#35a853;--deep:#176b3a;--orange:#ff9f43;--red:#e34b4b;--ink:#173323;--muted:#64766b;--paper:#f4fff2;--white:#fff}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(150deg,#eaffdf,#f7fff6 55%,#fff4e8);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+    .wrap{max-width:980px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:14px;background:var(--green2);display:grid;place-items:center;color:white;font-weight:900;font-size:18px}
+    h1{font-size:20px;margin:0}.sub{font-size:11px;color:var(--muted);letter-spacing:1.3px;font-weight:700}
+    .mode{background:#fff;border:1px solid #d4ecd2;padding:9px 12px;border-radius:12px;font-weight:800}
+    .notice{margin:14px 0;background:#fff4df;border:1px solid #ffd59d;border-radius:13px;padding:11px 13px;font-size:12px;color:#74440d;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.panel{background:rgba(255,255,255,.92);border:1px solid #dcefd9;border-radius:18px;padding:15px;box-shadow:0 5px 18px #2a6b3010}
+    .balance{grid-column:span 6}.controls{grid-column:span 6}.chart{grid-column:span 8}.scanner{grid-column:span 4}.history{grid-column:span 12}
+    .label{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.8px}.big{font-size:28px;font-weight:900;margin:5px 0}.positive{color:var(--green2)}.negative{color:var(--red)}
+    .stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px}.stats strong{display:block;font-size:15px}
+    .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:900;cursor:pointer}.green{background:var(--green2);color:white}.orange{background:var(--orange);color:#492500}.light{background:#eaf8e8;color:var(--deep)}.red{background:var(--red);color:white}
+    input,select{width:100%;padding:10px;border:1px solid #d5e8d2;border-radius:10px;background:white;color:var(--ink);margin:5px 0 10px;font:inherit}
+    .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.charthead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    canvas{width:100%;height:220px;display:block}.signal{background:#effaeb;border-radius:13px;padding:12px;margin-top:10px;font-size:13px}
+    .pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:900;background:#e5f7e3;color:#24733b}
+    table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #edf2eb}th{color:var(--muted);font-size:10px;text-transform:uppercase}
+    .empty{color:var(--muted);text-align:center;padding:18px}.foot{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+    @media(max-width:680px){.balance,.controls,.chart,.scanner{grid-column:span 12}.wrap{padding:11px}.big{font-size:25px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">28</div><div><h1>FRED AI 28</h1><div class="sub">DERIV INTELLIGENCE DASHBOARD</div></div></div>
+    <div class="mode">MODE: <span id="modeLabel">DEMO</span></div>
+  </header>
+  <div class="notice">SIMULATION ONLY — NOT CONNECTED TO DERIV. No real trades, deposits or withdrawals are made.</div>
+  <main class="grid">
+    <section class="panel balance">
+      <div class="label">Simulated account balance</div><div class="big" id="balance">$10,000.00</div>
+      <div class="stats"><div><span class="label">Today's P/L</span><strong id="pl" class="positive">$0.00</strong></div><div><span class="label">Open positions</span><strong id="openCount">0</strong></div><div><span class="label">Closed trades</span><strong id="tradeCount">0</strong></div></div>
+      <div class="btnrow"><button class="btn light" id="reset">Reset demo</button><button class="btn red" id="emergency">Emergency stop</button></div>
+    </section>
+    <section class="panel controls">
+      <div class="label">Trade controls (demo)</div>
+      <div class="fields"><div><label class="label" for="market">Market</label><select id="market"><option>Volatility 10 Index</option><option>Volatility 25 Index</option><option>Volatility 50 Index</option><option>Volatility 75 Index</option><option>Volatility 100 Index</option><option>EUR/USD (sample)</option><option>BTC/USD (sample)</option></select></div>
+      <div><label class="label" for="stake">Stake ($)</label><input id="stake" type="number" min="1" max="1000" value="10"></div>
+      <div><label class="label" for="target">Profit target ($)</label><input id="target" type="number" min="1" value="8"></div>
+      <div><label class="label" for="stop">Stop loss ($)</label><input id="stop" type="number" min="1" value="5"></div></div>
+      <div class="btnrow"><button class="btn green" id="scan">AI Scanner</button><button class="btn orange" id="trade">Auto Trade (Demo)</button></div>
+      <div class="signal" id="signal">Scanner is idle. Tap <b>AI Scanner</b> to generate a sample signal.</div>
+    </section>
+    <section class="panel chart">
+      <div class="charthead"><div><div class="label">Market movement</div><strong id="chartMarket">Volatility 10 Index</strong></div><span class="pill">LIVE SIMULATION</span></div>
+      <canvas id="chart" width="900" height="260" aria-label="Simulated market price chart"></canvas>
+      <div class="label">Illustrative price movement only — not live market data.</div>
+    </section>
+    <section class="panel scanner">
+      <div class="label">Risk monitor</div><div class="big" id="riskState">READY</div>
+      <div class="signal"><b>Risk rule</b><br>Each demo trade uses the stake and stop-loss settings above. Outcomes are randomly simulated and are not predictive.</div>
+      <div class="stats"><div><span class="label">Wins</span><strong id="wins" class="positive">0</strong></div><div><span class="label">Losses</span><strong id="losses" class="negative">0</strong></div></div>
+    </section>
+    <section class="panel history">
+      <div class="charthead"><div><div class="label">Trade history</div><strong>Demo activity log</strong></div><span class="pill">LOCAL SESSION</span></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Market</th><th>Direction</th><th>Stake</th><th>Result</th><th>P/L</th></tr></thead><tbody id="history"><tr><td colspan="6" class="empty">No demo trades yet.</td></tr></tbody></table></div>
+    </section>
+  </main>
+  <div class="foot">FRED AI 28 • Educational prototype • Demo data only</div>
+</div>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let balance=10000, dayPL=0, trades=[], wins=0, losses=0, stopped=false, signal=null;
+ const fmt=n=>'$'+n.toFixed(2);
+ function render(){
+  $('balance').textContent=fmt(balance); $('pl').textContent=fmt(dayPL); $('pl').className=dayPL>=0?'positive':'negative';
+  $('tradeCount').textContent=trades.length; $('openCount').textContent='0'; $('wins').textContent=wins; $('losses').textContent=losses;
+  $('riskState').textContent=stopped?'STOPPED':'READY'; $('riskState').className='big '+(stopped?'negative':'positive');
+  $('history').innerHTML=trades.length?trades.slice().reverse().map(t=>`<tr><td>${t.time}</td><td>${t.market}</td><td>${t.direction}</td><td>${fmt(t.stake)}</td><td class="${t.pnl>=0?'positive':'negative'}">${t.pnl>=0?'WIN':'LOSS'}</td><td class="${t.pnl>=0?'positive':'negative'}">${t.pnl>=0?'+':''}${fmt(t.pnl)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No demo trades yet.</td></tr>';
+ }
+ function draw(){
+  const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#e5f0e3';ctx.lineWidth=1;for(let y=25;y<h;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  let v=130,pts=[];for(let i=0;i<70;i++){v+= (Math.random()-.48)*12;v=Math.max(35,Math.min(220,v));pts.push(v)}
+  ctx.beginPath();pts.forEach((p,i)=>{let x=i*w/(pts.length-1),y=h-p; i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#239b50';ctx.lineWidth=4;ctx.stroke();
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle='rgba(139,220,131,.16)';ctx.fill();
+ }
+ $('market').addEventListener('change',()=>{$('chartMarket').textContent=$('market').value;draw()});
+ $('scan').addEventListener('click',()=>{const dir=Math.random()>.5?'BUY':'SELL',confidence=55+Math.floor(Math.random()*35);signal={dir,confidence};$('signal').innerHTML=`<b>Sample signal: ${dir}</b><br>Illustrative confidence: ${confidence}%<br><small>This is random demo output, not AI market analysis or a recommendation.</small>`;});
+ $('trade').addEventListener('click',()=>{
+  if(stopped){$('signal').textContent='Emergency stop is active. Tap Reset demo to resume.';return}
+  const stake=Number($('stake').value),target=Number($('target').value),stop=Number($('stop').value);
+  if(!Number.isFinite(stake)||stake<1||stake>1000||stake>balance||target<1||stop<1){$('signal').textContent='Check your stake, target and stop-loss values.';return}
+  const direction=signal?signal.dir:(Math.random()>.5?'BUY':'SELL');
+  const won=Math.random()<.55,pnl=won?Math.min(target,stake*.8): -Math.min(stop,stake);
+  balance+=pnl;dayPL+=pnl;if(won)wins++;else losses++;
+  trades.push({time:new Date().toLocaleTimeString(),market:$('market').value,direction,stake,pnl});
+  signal=null;$('signal').innerHTML=`Demo trade closed: <b class="${pnl>=0?'positive':'negative'}">${pnl>=0?'WIN +':'LOSS '}${fmt(Math.abs(pnl))}</b>. No real order was placed.`;
+  render();draw();
+ });
+ $('emergency').addEventListener('click',()=>{stopped=true;$('signal').textContent='Emergency stop activated. New demo trades are paused.';render()});
+ $('reset').addEventListener('click',()=>{balance=10000;dayPL=0;trades=[];wins=0;losses=0;stopped=false;signal=null;$('signal').textContent='Demo reset. Scanner is idle.';render();draw()});
+ render();draw();
+ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
